@@ -19,6 +19,7 @@
  * [TPG authentication](#tpg-authentication)
  * [ACL authentication](#acl-authentication)
  * [TPG+identified authentication](#tpgidentified-authentication)
+ * [Identified authentication](#identified-authentication)
  * [Discovery and Mutual authentication](#discovery-and-mutual-authentication)
 * [Optional Settings](#optional-settings)
 * [Backward Compatibility](#backward-compatibility)

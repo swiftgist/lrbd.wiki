@@ -1,4 +1,4 @@
-This documentation is for lrbd 1.1.  Documentation for lrbd 1.0 is [here](1.0).
+This documentation is for lrbd 1.9 and 2.1.  Documentation for lrbd 1.0 is [here](1.0).
 
 # Prerequisites
 You must have the following:  
@@ -606,7 +606,7 @@ When applied, each gateway will have two TPGs for the common target.  Note that 
 [Back to top](#prerequisites)
 
 # Authentication
-Iscsi authentication is flexible resulting in many possibilities.  The four possible top level settings are no authentication, tpg, acls and tpg+identified.
+Iscsi authentication is flexible resulting in many possibilities.  The five possible top level settings are no authentication, tpg, acls, tpg+identified and identified.
 
 ### No authentication
 No authentication means no initiator will require a username and password to access any luns for a specified host or target.  No authentication can be set explicitly or implicitly.  Specify a value of *none* for **authentication** to be set explicitly.  For example,
@@ -667,7 +667,7 @@ For unique credentials for each initiator, set **authentication** to *acls*.  Ad
 ### TPG+identified authentication
 The previous two authentication settings each have a use, but pair two independent features.  TPG pairs common credentials with unidentified initiators.  Acls pair unique credentials with identified initiators.  
 
-The last authentication setting pairs common credentials with identified initiators.  This can be imitated by choosing acls and repeating the same credentials with each initiator, but the configuration would grow unnecessarily and annoy the maintainers.  For this configuration, set **authentication** to *tpg+identified*.
+This authentication setting pairs common credentials with identified initiators.  This can be imitated by choosing acls and repeating the same credentials with each initiator, but the configuration would grow unnecessarily and annoy the maintainers.  For this configuration, set **authentication** to *tpg+identified*.
 
 This configuration uses the *tpg* configuration with only the authentication keyword changing.
 
@@ -692,6 +692,22 @@ This configuration uses the *tpg* configuration with only the authentication key
 ```
 
 The list of initiators is gathered from those defined in the pools for the given hosts and targets in the authentication section.
+
+### Identified authentication
+The setting is an oxymoron since the configuration lacks any credentials.  In secure environments where only assignment of initiators is needed, set the authentication to `identified`.  All initiators will connect but only have access to the images listed in the pools section.
+
+
+```php
+{
+    "target": "iqn.2003-01.org.linux-iscsi:igw.x86:sn.redundant",
+    "authentication": "identified",
+},
+{
+    "host": "igw1",
+    "authentication": "identified",
+}
+
+```
 
 ### Discovery and Mutual authentication
 Independent of these four authentication settings is discovery authentication.  Discovery authentication requires credentials for browsing.  
@@ -776,6 +792,79 @@ For targets, the tpg attributes allow tuning of kernel parameters.  Use with cau
     "tpg_t10_pi": "0"
   }
 ```
+
+For initiators, the attrib and param settings allow the tuning of kernel parameters.  Use with caution.  These are set in the authentication section.  If the authentication is `tpg+identified` or `identified`, then the subsection is identifed.
+
+```php
+"auth": [
+  {
+      "authentication": "tpg+identified",
+      "identified": [
+        {
+          "initiator": "iqn.1996-04.de.suse:01:e6ca28cc9f20",
+          "attrib_dataout_timeout": "3",
+          "attrib_dataout_timeout_retries": "5",
+          "attrib_default_erl": "0",
+          "attrib_nopin_response_timeout": "30",
+          "attrib_nopin_timeout": "15",
+          "attrib_random_datain_pdu_offsets": "0",
+          "attrib_random_datain_seq_offsets": "0",
+          "attrib_random_r2t_offsets": "0",
+          "param_DataPDUInOrder": "1",
+          "param_DataSequenceInOrder": "1",
+          "param_DefaultTime2Retain": "0",
+          "param_DefaultTime2Wait": "2",
+          "param_ErrorRecoveryLevel": "0",
+          "param_FirstBurstLength": "65536",
+          "param_ImmediateData": "1",
+          "param_InitialR2T": "1",
+          "param_MaxBurstLength": "262144",
+          "param_MaxConnections": "1",
+          "param_MaxOutstandingR2T": "1"
+        }
+      ]
+  }
+]
+```
+
+if the authentication is `acls`, then the settings are included in the acls subsection.
+
+```php
+"auth": [
+    {
+        "host": "igw1",
+        "authentication": "acls",
+        "acls": [
+            {
+                "initiator": "iqn.1996-04.de.suse:01:e6ca28cc9f20",
+                "userid": "initiator1",
+                "password": "pass1",
+                "attrib_dataout_timeout": "3",
+                "attrib_dataout_timeout_retries": "5",
+                "attrib_default_erl": "0",
+                "attrib_nopin_response_timeout": "30",
+                "attrib_nopin_timeout": "15",
+                "attrib_random_datain_pdu_offsets": "0",
+                "attrib_random_datain_seq_offsets": "0",
+                "attrib_random_r2t_offsets": "0",
+                "param_DataPDUInOrder": "1",
+                "param_DataSequenceInOrder": "1",
+                "param_DefaultTime2Retain": "0",
+                "param_DefaultTime2Wait": "2",
+                "param_ErrorRecoveryLevel": "0",
+                "param_FirstBurstLength": "65536",
+                "param_ImmediateData": "1",
+                "param_InitialR2T": "1",
+                "param_MaxBurstLength": "262144",
+                "param_MaxConnections": "1",
+                "param_MaxOutstandingR2T": "1"
+            }
+        ]
+    },
+]
+```
+
+One caveat is that settings are only applied for active initiators.  If an initiator is absent from the pools section, the acl entry is not created and settings cannot be applied.
 
 [Back to top](#prerequisites)
 
